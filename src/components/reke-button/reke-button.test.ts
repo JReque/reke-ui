@@ -1,7 +1,14 @@
+import { act, createElement as createReactElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import './reke-button.js';
+import { Button } from '../../react.js';
 import { runAxe } from '../../test-utils/a11y.js';
 import type { RekeButton } from './reke-button.js';
+
+// Lets React's `act()` flush renders without warning outside a test renderer.
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 function createElement(html: string): HTMLElement {
   const wrapper = document.createElement('div');
@@ -173,6 +180,106 @@ describe('reke-button', () => {
 
   it('passes axe-core a11y audit', async () => {
     const wrapper = createElement('<reke-button>Accessible</reke-button>');
+    const el = wrapper.querySelector('reke-button')! as RekeButton;
+    await waitForUpdate(el);
+
+    const results = await runAxe(wrapper);
+    expect(results.violations).toEqual([]);
+
+    wrapper.remove();
+  });
+
+  it('forwards a host aria-label as the inner button accessible name', async () => {
+    const wrapper = createElement(
+      '<reke-button aria-label="Portfolios of user@x">Portfolios</reke-button>',
+    );
+    const el = wrapper.querySelector('reke-button')! as RekeButton;
+    await waitForUpdate(el);
+
+    const button = el.shadowRoot!.querySelector('button')!;
+    expect(button.getAttribute('aria-label')).toBe('Portfolios of user@x');
+    // Playwright's accessible-name engine pierces the shadow root.
+    await expect
+      .element(
+        page
+          .elementLocator(wrapper)
+          .getByRole('button', { name: 'Portfolios of user@x', exact: true }),
+      )
+      .toBeInTheDocument();
+
+    wrapper.remove();
+  });
+
+  it('keeps the forwarded aria-label in sync with the host attribute', async () => {
+    const wrapper = createElement('<reke-button>Portfolios</reke-button>');
+    const el = wrapper.querySelector('reke-button')! as RekeButton;
+    await waitForUpdate(el);
+    const button = el.shadowRoot!.querySelector('button')!;
+
+    el.setAttribute('aria-label', 'Portfolios of a@x');
+    await waitForUpdate(el);
+    expect(button.getAttribute('aria-label')).toBe('Portfolios of a@x');
+
+    el.setAttribute('aria-label', 'Portfolios of b@x');
+    await waitForUpdate(el);
+    expect(button.getAttribute('aria-label')).toBe('Portfolios of b@x');
+
+    // The native ARIA reflection property writes the same attribute.
+    el.ariaLabel = 'Portfolios of c@x';
+    await waitForUpdate(el);
+    expect(button.getAttribute('aria-label')).toBe('Portfolios of c@x');
+
+    el.removeAttribute('aria-label');
+    await waitForUpdate(el);
+    expect(button.hasAttribute('aria-label')).toBe(false);
+
+    wrapper.remove();
+  });
+
+  it('forwards aria-label passed as a prop through the React bridge', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+
+    const renderWith = async (label: string) => {
+      await act(async () => {
+        root.render(createReactElement(Button, { 'aria-label': label }, 'Portfolios'));
+      });
+      const el = container.querySelector('reke-button')! as RekeButton;
+      await waitForUpdate(el);
+      return el.shadowRoot!.querySelector('button')!;
+    };
+
+    expect((await renderWith('Portfolios of a@x')).getAttribute('aria-label')).toBe(
+      'Portfolios of a@x',
+    );
+    expect((await renderWith('Portfolios of b@x')).getAttribute('aria-label')).toBe(
+      'Portfolios of b@x',
+    );
+
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  it('leaves the inner button named by its text when no aria-label is set', async () => {
+    const wrapper = createElement('<reke-button>Portfolios</reke-button>');
+    const el = wrapper.querySelector('reke-button')! as RekeButton;
+    await waitForUpdate(el);
+
+    const button = el.shadowRoot!.querySelector('button')!;
+    expect(button.hasAttribute('aria-label')).toBe(false);
+    expect(el.hasAttribute('aria-label')).toBe(false);
+    await expect
+      .element(
+        page.elementLocator(wrapper).getByRole('button', { name: 'Portfolios', exact: true }),
+      )
+      .toBeInTheDocument();
+
+    wrapper.remove();
+  });
+
+  it('passes a11y audit with a host aria-label', async () => {
+    const wrapper = createElement('<reke-button aria-label="Close panel">×</reke-button>');
     const el = wrapper.querySelector('reke-button')! as RekeButton;
     await waitForUpdate(el);
 

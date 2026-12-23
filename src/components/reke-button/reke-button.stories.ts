@@ -152,3 +152,15 @@ export const WithPrefixSuffix: Story = {
     </div>
   `,
 };
+
+/** A host `aria-label` is forwarded to the inner button as its accessible name. */
+export const WithAriaLabel: Story = {
+  render: () => html`
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <reke-button variant="ghost" aria-label="Portfolios of user@example.com">
+        Portfolios
+      </reke-button>
+      <reke-button variant="icon-only" aria-label="Close panel">×</reke-button>
+    </div>
+  `,
+};
