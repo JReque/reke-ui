@@ -101,6 +101,11 @@ export const styles = [
         ui-monospace,
         monospace
       );
+      /* Column flex like the drawer, so .dialog-body takes the overflow and the
+         header and footer stay put. The panel's own overflow-y is only a
+         fallback for when header and footer alone exceed max-height. */
+      display: flex;
+      flex-direction: column;
       animation: reke-dialog-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
@@ -197,6 +202,8 @@ export const styles = [
     .dialog-body {
       padding: 20px;
       flex: 1;
+      /* Lets the body shrink below its content height and scroll. */
+      min-height: 0;
       overflow-y: auto;
     }
 
@@ -207,6 +214,12 @@ export const styles = [
       justify-content: flex-end;
       gap: 8px;
       flex-shrink: 0;
+    }
+
+    /* No footer content: drop the strip (padding + border) entirely. The slot
+       stays in the tree so slotchange still reports content added later. */
+    .dialog-footer[hidden] {
+      display: none;
     }
 
     /* === Small screens ===

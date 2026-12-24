@@ -36,7 +36,7 @@ function prefersReducedMotion(): boolean {
  * body scroll.
  *
  * @slot - Default slot for dialog body content.
- * @slot footer - Slot for action buttons.
+ * @slot footer - Slot for action buttons. The footer strip is hidden while empty.
  *
  * @fires reke-close - Fired when the dialog closes.
  *
@@ -240,6 +240,21 @@ export class RekeDialog extends RekeElement {
     }
   };
 
+  /**
+   * Whether anything is slotted into `footer`, so an empty footer does not
+   * leave a bordered strip at the bottom of the panel. Once the slot is
+   * rendered its (flattened) assignment is the source of truth; before that —
+   * the first render of each open cycle — the light DOM is read directly, so a
+   * dialog opened with footer content never flashes without it.
+   */
+  private hasFooterContent(): boolean {
+    const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="footer"]');
+    if (slot) return slot.assignedElements({ flatten: true }).length > 0;
+    return this.querySelector(':scope > [slot="footer"]') !== null;
+  }
+
+  private handleFooterSlotChange = () => this.requestUpdate();
+
   private lockScroll() {
     if (this._scrollLocked) return;
     this._previousBodyOverflow = document.body.style.overflow;
@@ -303,8 +318,8 @@ export class RekeDialog extends RekeElement {
           <div class="dialog-body">
             <slot></slot>
           </div>
-          <div class="dialog-footer">
-            <slot name="footer"></slot>
+          <div class="dialog-footer" ?hidden=${!this.hasFooterContent()}>
+            <slot name="footer" @slotchange=${this.handleFooterSlotChange}></slot>
           </div>
         </div>
       </div>

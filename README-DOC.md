@@ -31,6 +31,9 @@ A button with multiple variants, sizes, and loading state.
 **Events:** `reke-click`
 **Parts:** `button`
 
+An `aria-label` set on the host is forwarded to the inner `<button>` and becomes its
+accessible name (also when passed as a prop through the React bridge).
+
 ```html
 <reke-button variant="primary" size="md">Save</reke-button>
 <reke-button variant="primary" size="xs">save</reke-button>
@@ -120,6 +123,8 @@ Checkbox with checked, indeterminate, and disabled states.
 
 **Events:** `reke-change` (`{ checked }`)
 **Parts:** `container`, `box`, `label`
+
+With a label that wraps onto several lines, the box aligns with the first line.
 
 ```html
 <reke-checkbox label="Accept terms" checked></reke-checkbox>
@@ -229,6 +234,9 @@ focus and scroll are handed back immediately. Both animations are dropped under
 **Slots:** default (body), `footer`
 **Events:** `reke-close`
 **Methods:** `show()`, `close()`
+
+The header and footer stay fixed; only the body scrolls when the content is taller
+than the panel. The footer strip is hidden while nothing is slotted into `footer`.
 
 ```html
 <!-- Modal -->
