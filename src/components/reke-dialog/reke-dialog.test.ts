@@ -505,6 +505,113 @@ describe('reke-dialog', () => {
     wrapper.remove();
   });
 
+  // --- LAYOUT ---
+
+  const TALL_BODY = '<div style="height: 3000px">Tall content</div>';
+  const FOOTER = '<button slot="footer">Save</button>';
+
+  /**
+   * With overflowing content only the body may scroll: the panel itself must
+   * not, and the header and footer must stay inside the panel's visible box.
+   */
+  function expectOnlyBodyScrolls(el: RekeDialog, panelSelector: string) {
+    const panel = el.shadowRoot!.querySelector<HTMLElement>(panelSelector)!;
+    const header = el.shadowRoot!.querySelector<HTMLElement>('.dialog-header')!;
+    const body = el.shadowRoot!.querySelector<HTMLElement>('.dialog-body')!;
+    const footer = el.shadowRoot!.querySelector<HTMLElement>('.dialog-footer')!;
+
+    expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+    expect(panel.scrollHeight).toBe(panel.clientHeight);
+
+    body.scrollTop = 1000;
+    const panelRect = panel.getBoundingClientRect();
+    expect(header.getBoundingClientRect().top).toBeGreaterThanOrEqual(panelRect.top);
+    expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(panelRect.bottom + 0.5);
+  }
+
+  it('scrolls only the modal body when content overflows', async () => {
+    const wrapper = createElement(
+      `<reke-dialog heading="Long" open>${TALL_BODY}${FOOTER}</reke-dialog>`,
+    );
+    const el = wrapper.querySelector('reke-dialog')! as RekeDialog;
+    await waitForUpdate(el);
+
+    expectOnlyBodyScrolls(el, '.dialog');
+
+    wrapper.remove();
+  });
+
+  it('scrolls only the drawer body when content overflows', async () => {
+    const wrapper = createElement(
+      `<reke-dialog heading="Long" variant="drawer" open>${TALL_BODY}${FOOTER}</reke-dialog>`,
+    );
+    const el = wrapper.querySelector('reke-dialog')! as RekeDialog;
+    await waitForUpdate(el);
+
+    expectOnlyBodyScrolls(el, '.drawer');
+
+    wrapper.remove();
+  });
+
+  it('keeps a short modal sized to its content', async () => {
+    const wrapper = createElement(
+      `<reke-dialog heading="Short" open><p>Body</p>${FOOTER}</reke-dialog>`,
+    );
+    const el = wrapper.querySelector('reke-dialog')! as RekeDialog;
+    await waitForUpdate(el);
+
+    const panel = el.shadowRoot!.querySelector<HTMLElement>('.dialog')!;
+    const parts = ['.dialog-header', '.dialog-body', '.dialog-footer'].map(
+      (s) => el.shadowRoot!.querySelector<HTMLElement>(s)!.offsetHeight,
+    );
+    const body = el.shadowRoot!.querySelector<HTMLElement>('.dialog-body')!;
+
+    // Panel height = header + body + footer + 2px border: no stretch, no scroll.
+    expect(panel.offsetHeight).toBe(parts.reduce((a, b) => a + b, 0) + 2);
+    expect(body.scrollHeight).toBe(body.clientHeight);
+    expect(getComputedStyle(el.shadowRoot!.querySelector('.dialog-footer')!).display).toBe('flex');
+
+    wrapper.remove();
+  });
+
+  it('hides the footer when nothing is slotted into it', async () => {
+    const wrapper = createElement(
+      '<reke-dialog heading="No footer" open><p>Body</p></reke-dialog>',
+    );
+    const el = wrapper.querySelector('reke-dialog')! as RekeDialog;
+    await waitForUpdate(el);
+
+    const footer = el.shadowRoot!.querySelector<HTMLElement>('.dialog-footer')!;
+    expect(getComputedStyle(footer).display).toBe('none');
+    expect(footer.offsetHeight).toBe(0);
+
+    wrapper.remove();
+  });
+
+  it('shows and hides the footer as footer content is added and removed', async () => {
+    const wrapper = createElement(
+      '<reke-dialog heading="Late footer" open><p>Body</p></reke-dialog>',
+    );
+    const el = wrapper.querySelector('reke-dialog')! as RekeDialog;
+    await waitForUpdate(el);
+    const footer = () => el.shadowRoot!.querySelector<HTMLElement>('.dialog-footer')!;
+
+    const action = document.createElement('button');
+    action.slot = 'footer';
+    action.textContent = 'Save';
+    el.appendChild(action);
+    await waitForUpdate(el);
+    await waitForUpdate(el);
+    expect(getComputedStyle(footer()).display).toBe('flex');
+
+    action.remove();
+    await waitForUpdate(el);
+    await waitForUpdate(el);
+    expect(getComputedStyle(footer()).display).toBe('none');
+
+    wrapper.remove();
+  });
+
   // --- ACCESSIBILITY ---
 
   it('passes axe-core a11y audit when open', async () => {

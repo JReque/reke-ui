@@ -16,9 +16,15 @@ export const styles = [
       opacity: 0.5;
     }
 
+    /*
+     * Box and label are top-aligned and each centred inside the first line slot
+     * (max(24px, 1lh)) on its own, so a wrapping label keeps the box next to its
+     * first line instead of centring it against the whole paragraph. A
+     * single-line label lays out exactly as it did with align-items: center.
+     */
     .container {
       display: inline-flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
       cursor: pointer;
       outline: none;
@@ -50,6 +56,9 @@ export const styles = [
       border-radius: 3px;
       box-sizing: border-box;
       transition: background-color 0.15s ease, border-color 0.15s ease;
+      /* Same font-size as .label so 1lh resolves to the label's line height. */
+      font-size: var(--reke-font-size-sm, 13px);
+      margin-top: calc((max(24px, 1lh) - 16px) / 2);
     }
 
     .box--checked,
@@ -75,6 +84,8 @@ export const styles = [
       font-size: var(--reke-font-size-sm, 13px);
       color: var(--reke-color-text, #E5E5E5);
       user-select: none;
+      /* Centres the first line inside the 24px target, like the box. */
+      padding-block: max(0px, calc((24px - 1lh) / 2));
     }
   `,
 ];

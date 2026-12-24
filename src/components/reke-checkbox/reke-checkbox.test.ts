@@ -64,6 +64,71 @@ describe('reke-checkbox', () => {
     wrapper.remove();
   });
 
+  // --- LAYOUT ---
+
+  /** Vertical centre of the first rendered line of the label, in viewport px. */
+  function firstLineCenter(label: HTMLElement): number {
+    const cs = getComputedStyle(label);
+    return (
+      label.getBoundingClientRect().top + parseFloat(cs.paddingTop) + parseFloat(cs.lineHeight) / 2
+    );
+  }
+
+  function boxCenter(box: HTMLElement): number {
+    const rect = box.getBoundingClientRect();
+    return rect.top + rect.height / 2;
+  }
+
+  it('aligns the box with the first line of a wrapping label', async () => {
+    const wrapper = createElement(
+      '<reke-checkbox style="width: 160px" label="Include archived portfolios and every merged source in the export"></reke-checkbox>',
+    );
+    const el = wrapper.querySelector('reke-checkbox')! as RekeCheckbox;
+    await waitForUpdate(el);
+
+    const label = el.shadowRoot!.querySelector<HTMLElement>('.label')!;
+    const box = el.shadowRoot!.querySelector<HTMLElement>('.box')!;
+    const lineHeight = parseFloat(getComputedStyle(label).lineHeight);
+
+    // Precondition: the label really wraps to several lines.
+    expect(label.getBoundingClientRect().height).toBeGreaterThan(lineHeight * 2);
+    expect(Math.abs(boxCenter(box) - firstLineCenter(label))).toBeLessThan(1);
+
+    wrapper.remove();
+  });
+
+  it('keeps the single-line layout unchanged', async () => {
+    const wrapper = createElement('<reke-checkbox label="Remember me"></reke-checkbox>');
+    const el = wrapper.querySelector('reke-checkbox')! as RekeCheckbox;
+    await waitForUpdate(el);
+
+    const container = el.shadowRoot!.querySelector<HTMLElement>('.container')!;
+    const label = el.shadowRoot!.querySelector<HTMLElement>('.label')!;
+    const box = el.shadowRoot!.querySelector<HTMLElement>('.box')!;
+    const top = container.getBoundingClientRect().top;
+
+    // 24px minimum target, box and text both centred in it.
+    expect(container.getBoundingClientRect().height).toBe(24);
+    expect(box.getBoundingClientRect().top - top).toBe(4);
+    expect(firstLineCenter(label) - top).toBeCloseTo(12, 1);
+
+    wrapper.remove();
+  });
+
+  it('keeps the box centred in the 24px target without a label', async () => {
+    const wrapper = createElement('<reke-checkbox></reke-checkbox>');
+    const el = wrapper.querySelector('reke-checkbox')! as RekeCheckbox;
+    await waitForUpdate(el);
+
+    const container = el.shadowRoot!.querySelector<HTMLElement>('.container')!;
+    const box = el.shadowRoot!.querySelector<HTMLElement>('.box')!;
+
+    expect(container.getBoundingClientRect().height).toBe(24);
+    expect(box.getBoundingClientRect().top - container.getBoundingClientRect().top).toBe(4);
+
+    wrapper.remove();
+  });
+
   // --- BEHAVIOR ---
 
   it('toggles on click', async () => {

@@ -18,6 +18,10 @@ export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
  * @tag reke-button
  * @summary A button component with multiple variants and sizes.
  *
+ * An `aria-label` set on the host is forwarded to the inner `<button>` and
+ * becomes its accessible name (use it for icon-only buttons or to give a
+ * short visible label a more specific name).
+ *
  * @slot - Default slot for button label text.
  * @slot prefix - Content rendered before the label.
  * @slot suffix - Content rendered after the label.
@@ -51,6 +55,19 @@ export class RekeButton extends RekeElement {
   @property({ type: Boolean, reflect: true })
   loading = false;
 
+  /**
+   * Mirror of the host `aria-label` attribute, forwarded to the inner `<button>`.
+   *
+   * The `button` role lives in the shadow DOM, so a label set on the host never
+   * names it: assistive tech would only hear the slotted text. Observing the
+   * attribute keeps it reactive, and covers the native `ariaLabel` property and
+   * the React bridge too, since both end up writing this attribute. The name
+   * differs from the native `ariaLabel` DOM property to avoid fighting ARIA
+   * reflection (same approach as reke-progress).
+   */
+  @property({ attribute: 'aria-label' })
+  private hostLabel: string | null = null;
+
   private handleClick(e: MouseEvent) {
     if (this.disabled || this.loading) {
       e.preventDefault();
@@ -73,6 +90,7 @@ export class RekeButton extends RekeElement {
         part="button"
         class=${classMap(classes)}
         ?disabled=${this.disabled}
+        aria-label=${this.hostLabel ?? nothing}
         aria-disabled=${this.disabled || this.loading}
         aria-busy=${this.loading}
         @click=${this.handleClick}

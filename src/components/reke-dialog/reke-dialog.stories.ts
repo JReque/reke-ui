@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components';
 import { html } from 'lit';
 import './reke-dialog.js';
+import '../reke-button/reke-button.js';
 import '../reke-combobox/reke-combobox.js';
 
 type DialogArgs = {
@@ -123,6 +124,37 @@ export const WithCombobox: Story = {
           { value: 'lit', label: 'Lit' },
         ]}
       ></reke-combobox>
+    </reke-dialog>
+  `,
+};
+
+/** Tall content scrolls inside the body; the header and footer stay in place. */
+export const LongContent: Story = {
+  args: {
+    open: true,
+    heading: 'Terms of service',
+  },
+  render: (args) => html`
+    <reke-dialog .open=${args.open} heading=${args.heading}>
+      ${Array.from(
+        { length: 40 },
+        (_, i) => html`<p style="margin: 0 0 12px; color: #A3A3A3;">Paragraph ${i + 1}.</p>`,
+      )}
+      <reke-button slot="footer" variant="secondary">Decline</reke-button>
+      <reke-button slot="footer">Accept</reke-button>
+    </reke-dialog>
+  `,
+};
+
+/** Without footer content the bottom strip is not rendered at all. */
+export const WithoutFooter: Story = {
+  args: {
+    open: true,
+    heading: 'Details',
+  },
+  render: (args) => html`
+    <reke-dialog .open=${args.open} heading=${args.heading}>
+      <p style="margin: 0; color: #A3A3A3;">Read-only details, no actions.</p>
     </reke-dialog>
   `,
 };

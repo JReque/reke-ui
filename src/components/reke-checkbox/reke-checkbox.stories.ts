@@ -79,3 +79,15 @@ export const WithLabel: Story = {
     </div>
   `,
 };
+
+/** A wrapping label keeps the box aligned with its first line. */
+export const MultiLineLabel: Story = {
+  render: () => html`
+    <div style="display: flex; flex-direction: column; gap: 12px; width: 220px;">
+      <reke-checkbox
+        label="Include archived portfolios and every merged source in the export"
+      ></reke-checkbox>
+      <reke-checkbox label="Short label" checked></reke-checkbox>
+    </div>
+  `,
+};
