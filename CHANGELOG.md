@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. Releases are managed automatically by [release-please](https://github.com/googleapis/release-please) from Conventional Commits.
 
+## [0.5.5](https://github.com/JReque/reke-ui/compare/v0.5.4...v0.5.5) (2026-12-24)
+
+
+### Bug Fixes
+
+* **button:** forward host aria-label to the inner button ([d67291f](https://github.com/JReque/reke-ui/commit/d67291f4f46813268bfdfa83b5d505da27e524a4))
+* **checkbox:** align the box with the first line of a wrapping label ([db2dca8](https://github.com/JReque/reke-ui/commit/db2dca88335b0baa2f9bb9ffce8411e90093d6da))
+* dialog scrolling and empty footer, checkbox wrapping, button aria-label ([5df8c9e](https://github.com/JReque/reke-ui/commit/5df8c9ed4205a7407866363fcde48e4afd03317d))
+* **dialog:** scroll only the body and hide the footer when empty ([c6282ec](https://github.com/JReque/reke-ui/commit/c6282ecdf0ad0142c2b4993abbecaa9ea9b314e1))
+
 ## [0.5.4](https://github.com/JReque/reke-ui/compare/v0.5.3...v0.5.4) (2026-11-22)
 
 
