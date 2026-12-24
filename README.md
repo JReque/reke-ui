@@ -173,6 +173,8 @@ After install, ask your agent to refresh its skill index: **"update skill regist
 
 Options: `--force` reinstalls even if versions match, `--dry-run` previews without writing files.
 
+The skills are versioned with the package: the installed version is recorded in `.claude/.reke-ui-skills-version`, so re-run `npx reke-ui install-skills` after upgrading reke-ui to pick up the matching skills. If the command exits with `missing consumer skills in package`, the installed release was published without them and nothing was written; upgrade reke-ui.
+
 ## Development
 
 ```bash

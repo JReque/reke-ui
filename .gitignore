@@ -5,7 +5,15 @@ custom-elements.json
 *.tsbuildinfo
 .DS_Store
 CLAUDE.md
-.claude/
+# Agent config stays local, EXCEPT the consumer skills: they are published in
+# the npm package (package.json#files) and copied by `reke-ui install-skills`,
+# and CI publishes from a git checkout, so they must be versioned.
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/reke-ui-consumer/
+!.claude/skills/reke-bridge/
+!.claude/skills/reke-design-system/
 docs/dist/
 docs/node_modules/
 docs/.astro/
