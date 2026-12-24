@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. Releases are managed automatically by [release-please](https://github.com/googleapis/release-please) from Conventional Commits.
 
+## [0.5.6](https://github.com/JReque/reke-ui/compare/v0.5.5...v0.5.6) (2026-12-24)
+
+
+### Bug Fixes
+
+* **release:** version and ship consumer agent skills in the npm package ([78b2887](https://github.com/JReque/reke-ui/commit/78b2887b27a4a3afa7ac0f854b87eb7d1a0c85fd))
+* **release:** version and ship consumer agent skills in the npm package ([42e66b0](https://github.com/JReque/reke-ui/commit/42e66b02efc54f79e6d3756a7044aa5704a8fc05))
+
 ## [0.5.5](https://github.com/JReque/reke-ui/compare/v0.5.4...v0.5.5) (2026-12-24)
 
 
