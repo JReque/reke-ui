@@ -26,7 +26,11 @@
  *     not a CLI tool. The user must ask their agent to update the registry
  *     after install (we print the exact phrase to use).
  *   - It does not modify package.json, tsconfig, or any project file other
- *     than files under `.claude/skills/reke-ui-*` and the marker.
+ *     than the CONSUMER_SKILLS directories under `.claude/skills/` and the
+ *     marker.
+ *
+ * If the installed package is missing any consumer skill (a broken release),
+ * it exits 1 before writing anything instead of installing a partial set.
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -40,6 +44,8 @@ const SOURCE_SKILLS = join(PKG_ROOT, '.claude', 'skills');
 // Skills published to consumers. Internal-maintainer skills (lit-expert,
 // reke-component, test-runner, a11y-checker, update-docs) are deliberately
 // excluded — those only help when working ON reke-ui itself.
+// Keep in sync with package.json#files and the .gitignore allowlist;
+// test/package-skills.test.ts enforces both.
 const CONSUMER_SKILLS = ['reke-ui-consumer', 'reke-bridge', 'reke-design-system'];
 
 const CWD = process.cwd();
@@ -52,9 +58,6 @@ const DRY = args.includes('--dry-run') || args.includes('-n');
 
 function log(msg) {
   process.stdout.write(`${msg}\n`);
-}
-function warn(msg) {
-  process.stderr.write(`\x1b[33m${msg}\x1b[0m\n`);
 }
 function err(msg) {
   process.stderr.write(`\x1b[31m${msg}\x1b[0m\n`);
@@ -97,10 +100,6 @@ function writeMarker(version, skills) {
 function installSkill(name, version) {
   const src = join(SOURCE_SKILLS, name);
   const dst = join(TARGET_DIR, name);
-  if (!existsSync(src)) {
-    warn(`  ⚠ skill missing in package: ${name} (skipping)`);
-    return false;
-  }
   if (existsSync(dst) && !FORCE) {
     const existing = readMarker();
     const sameVersion = existing && existing.version === version;
@@ -125,6 +124,13 @@ function main() {
   if (!existsSync(SOURCE_SKILLS)) {
     err(`error: source skills not found at ${SOURCE_SKILLS}`);
     err('Is this a corrupted reke-ui install?');
+    process.exit(1);
+  }
+
+  const missing = CONSUMER_SKILLS.filter((name) => !existsSync(join(SOURCE_SKILLS, name, 'SKILL.md')));
+  if (missing.length > 0) {
+    err(`error: missing consumer skills in package: ${missing.join(', ')}`);
+    err('This reke-ui release was published without its agent skills; nothing was installed.');
     process.exit(1);
   }
 
@@ -158,7 +164,7 @@ function main() {
   log('  Ask your agent to regenerate the skill registry. Phrase it as:');
   log('    "actualizá las skills" / "update skill registry"\n');
   log('Or run any skill-registry-aware command in this project; the agent');
-  log('will pick up the new skills under .claude/skills/reke-ui-*\n');
+  log(`will pick up the new skills under .claude/skills/ (${CONSUMER_SKILLS.join(', ')})\n`);
 }
 
 try {

@@ -10,7 +10,7 @@
 | 3-layer token system (Tailwind v4 + microfrontend scoping) | `reke-design-system` agent skill — `npx reke-ui install-skills` |
 | React bridge contract for components with render props | `reke-ui-consumer` agent skill |
 | How to write a new framework bridge (Vue / Svelte / Solid) | `reke-bridge` agent skill |
-| Lit 3 patterns, component scaffolding, internal architecture | `.claude/skills/lit-expert`, `reke-component` (maintainer-only) |
+| Lit 3 patterns, component scaffolding, internal architecture | `lit-expert`, `reke-component` agent skills (maintainer-only, local to the reke-ui repo, not published) |
 
 ---
 
